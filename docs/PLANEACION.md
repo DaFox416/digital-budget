@@ -531,6 +531,14 @@ Para retomar el martes 24:
 2. Reproducir y corregir el bug del contable con apartado al editar, con una prueba que lo cubra.
 3. Proponer la pantalla de apartados (crear, editar, borrar y pagar) y empezarla.
 
+**Estado al cerrar la sesión del 2026-11-26 (laptop con Ubuntu):** laptop lista como segundo equipo (venv, pre-commit, Docker; 146 pruebas de backend y 57 de frontend en verde al llegar). Bug del contable con apartado al editar corregido (`movement_id` en el preview) y pantalla de apartados hecha (commits `3c49ca1`, `0d584af` y `9566ae8`). 147 pruebas de backend y 65 de frontend en verde. La BD de la laptop está vacía (no se restauró el respaldo de la PC) y no se capturó nada real, así que no hace falta respaldarla.
+
+Para retomar:
+
+1. Si los commits no están en GitHub, autenticar la laptop (`gh auth login` y `gh auth setup-git`) y hacer `git push`. Antes de trabajar en la PC, `git pull`.
+2. Probar en el navegador la pantalla de apartados (crear, editar, borrar y deshacer, pagado en solo lectura, Pagar desde la captura) y a 375 px; también el contable al editar un pago de apartado.
+3. Liberar sobrante desde la interfaz (y deshacer).
+
 **Bloque B · Usuarios · 7 – 9 dic**
 
 - [ ] Registro y login con contraseñas en Argon2 y JWT en cookie httpOnly (la migración conserva los datos del usuario local)
