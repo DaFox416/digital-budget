@@ -1,12 +1,15 @@
 import { useCallback, useState } from 'react'
 
-import { useDeleteMovement } from './api/mutations'
-import { useAccounts, useHealth } from './api/queries'
-import type { Movement } from './api/types'
+import { useDeleteCommitment, useDeleteMovement } from './api/mutations'
+import { useAccounts, useHealth, usePreferences } from './api/queries'
+import type { Commitment, Movement } from './api/types'
 import { CapturePanel } from './capture/CapturePanel'
 import { useNewShortcut } from './capture/useNewShortcut'
 import { AccountList } from './features/accounts/AccountList'
 import { CardDetail } from './features/cards/CardDetail'
+import { CommitmentList } from './features/commitments/CommitmentList'
+import { CommitmentPanel } from './features/commitments/CommitmentPanel'
+import { CommitmentUndoToast } from './features/commitments/CommitmentUndoToast'
 import { EditPanel } from './features/movements/EditPanel'
 import { MovementList } from './features/movements/MovementList'
 import { UndoToast } from './features/movements/UndoToast'
@@ -43,9 +46,16 @@ function ApiStatusBadge() {
 
 function App() {
   const [capturing, setCapturing] = useState(false)
+  // The commitment being paid from its "Pagar" button, while the capture is open for it
+  const [paying, setPaying] = useState<Commitment | undefined>(undefined)
   const openCapture = useCallback(() => {
+    setPaying(undefined)
     setCapturing(true)
   }, [])
+  // Commitments only exist in savings mode, where "available" shows
+  const savingsMode = usePreferences().data?.mode === 'savings'
+  // The commitment open to edit ('new' creates one)
+  const [openCommitment, setOpenCommitment] = useState<Commitment | 'new' | null>(null)
   // The credit card whose detail is open
   const [openCard, setOpenCard] = useState<string | null>(null)
   const openCardName = useAccounts().data?.find((account) => account.id === openCard)?.name
@@ -58,16 +68,38 @@ function App() {
   const closeUndo = useCallback(() => {
     setDeleted(null)
   }, [])
-  const noPanel = !capturing && openCard === null && editing === null
+  // Same for the last deleted commitment. Only one notice shows at a time
+  const [deletedCommitment, setDeletedCommitment] = useState<{ id: string; key: number } | null>(
+    null,
+  )
+  const deleteCommitment = useDeleteCommitment()
+  const closeCommitmentUndo = useCallback(() => {
+    setDeletedCommitment(null)
+  }, [])
+  const noPanel = !capturing && openCard === null && editing === null && openCommitment === null
   // N doesn't open the capture on top of another panel
   useNewShortcut(openCapture, noPanel)
 
   function handleDelete(movement: Movement) {
     // No confirmation before: the notice offers to undo it
     setEditing(null)
+    setDeletedCommitment(null)
     setDeleted((last) => ({ movement, key: (last?.key ?? 0) + 1 }))
     deleteMovement.reset()
     deleteMovement.mutate(movement)
+  }
+
+  function handleDeleteCommitment(commitment: Commitment) {
+    setOpenCommitment(null)
+    setDeleted(null)
+    setDeletedCommitment((last) => ({ id: commitment.id, key: (last?.key ?? 0) + 1 }))
+    deleteCommitment.reset()
+    deleteCommitment.mutate(commitment.id)
+  }
+
+  function payCommitment(commitment: Commitment) {
+    setPaying(commitment)
+    setCapturing(true)
   }
 
   return (
@@ -97,9 +129,22 @@ function App() {
           <SummaryFigures />
         </Section>
         <div className="grid gap-6 lg:grid-cols-[1fr_1.5fr]">
-          <Section title="Cuentas">
-            <AccountList onOpenCard={setOpenCard} />
-          </Section>
+          <div className="space-y-6">
+            <Section title="Cuentas">
+              <AccountList onOpenCard={setOpenCard} />
+            </Section>
+            {savingsMode && (
+              <Section title="Apartados">
+                <CommitmentList
+                  onNew={() => {
+                    setOpenCommitment('new')
+                  }}
+                  onOpen={setOpenCommitment}
+                  onPay={payCommitment}
+                />
+              </Section>
+            )}
+          </div>
           <Section title="Movimientos">
             <MovementList onOpen={setEditing} />
           </Section>
@@ -150,10 +195,32 @@ function App() {
         />
       )}
 
+      {openCommitment !== null && (
+        <CommitmentPanel
+          commitment={openCommitment === 'new' ? null : openCommitment}
+          onClose={() => {
+            setOpenCommitment(null)
+          }}
+          onDelete={handleDeleteCommitment}
+        />
+      )}
+
+      {deletedCommitment !== null && (
+        <CommitmentUndoToast
+          key={deletedCommitment.key}
+          id={deletedCommitment.id}
+          deleting={deleteCommitment.isPending}
+          deleteError={deleteCommitment.error}
+          onClose={closeCommitmentUndo}
+        />
+      )}
+
       {capturing && (
         <CapturePanel
+          paying={paying}
           onClose={() => {
             setCapturing(false)
+            setPaying(undefined)
           }}
         />
       )}

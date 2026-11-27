@@ -4,6 +4,9 @@ import { todayInMexico } from '../lib/dates'
 import { api, unwrap } from './client'
 import { queryKeys, type MovementFilters } from './queries'
 import type {
+  Commitment,
+  CommitmentCreate,
+  CommitmentUpdate,
   InstallmentPlanCreate,
   Movement,
   MovementCreate,
@@ -245,5 +248,77 @@ export function useRestoreMovement() {
         }),
       ),
     onSettled: () => refreshAfterSaving(client),
+  })
+}
+
+/** A commitment changes "available": the figures and the purchase warnings follow it. */
+function refreshAfterCommitment(client: QueryClient): Promise<unknown> {
+  return Promise.all(
+    [queryKeys.commitments, queryKeys.summary, ['movement-preview']].map((queryKey) =>
+      client.invalidateQueries({ queryKey }),
+    ),
+  )
+}
+
+export function useCreateCommitment() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: CommitmentCreate) => unwrap(api.POST('/api/v1/commitments', { body })),
+    onSettled: () => refreshAfterCommitment(client),
+  })
+}
+
+export function useUpdateCommitment() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: CommitmentUpdate }) =>
+      unwrap(
+        api.PATCH('/api/v1/commitments/{commitment_id}', {
+          params: { path: { commitment_id: id } },
+          body,
+        }),
+      ),
+    onSettled: () => refreshAfterCommitment(client),
+  })
+}
+
+/** Optimistic, like deleting a movement: it leaves the list right away. Only pending ones. */
+export function useDeleteCommitment() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) =>
+      unwrap(
+        api.DELETE('/api/v1/commitments/{commitment_id}', {
+          params: { path: { commitment_id: id } },
+        }),
+      ),
+    onMutate: async (id) => {
+      await client.cancelQueries({ queryKey: queryKeys.commitments })
+      const snapshot = client.getQueryData<Commitment[]>(queryKeys.commitments)
+      if (snapshot) {
+        client.setQueryData<Commitment[]>(
+          queryKeys.commitments,
+          snapshot.filter((item) => item.id !== id),
+        )
+      }
+      return snapshot
+    },
+    onError: (_error, _id, snapshot) => {
+      client.setQueryData(queryKeys.commitments, snapshot)
+    },
+    onSettled: () => refreshAfterCommitment(client),
+  })
+}
+
+export function useRestoreCommitment() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) =>
+      unwrap(
+        api.POST('/api/v1/commitments/{commitment_id}/restore', {
+          params: { path: { commitment_id: id } },
+        }),
+      ),
+    onSettled: () => refreshAfterCommitment(client),
   })
 }

@@ -12,6 +12,7 @@ import {
 } from '../api/queries'
 import type {
   Account,
+  Commitment,
   MovementPreview,
   MovementPreviewRequest,
   PurchaseWarning,
@@ -163,9 +164,12 @@ function fieldOf(element: HTMLElement): FieldKey | null {
 
 interface CapturePanelProps {
   onClose: () => void
+  // "Pagar" on a commitment: an expense that pays it, with its name as the description. The
+  // amount stays empty: it's what the bill really cost
+  paying?: Commitment
 }
 
-export function CapturePanel({ onClose }: CapturePanelProps) {
+export function CapturePanel({ onClose, paying }: CapturePanelProps) {
   const accounts = useAccounts()
 
   return (
@@ -175,13 +179,13 @@ export function CapturePanel({ onClose }: CapturePanelProps) {
       ) : accounts.isError ? (
         <ErrorState error={accounts.error} onRetry={() => void accounts.refetch()} />
       ) : (
-        <CaptureForm accounts={accounts.data} />
+        <CaptureForm accounts={accounts.data} paying={paying} />
       )}
     </SidePanel>
   )
 }
 
-function CaptureForm({ accounts }: { accounts: readonly Account[] }) {
+function CaptureForm({ accounts, paying }: { accounts: readonly Account[]; paying?: Commitment }) {
   const queryClient = useQueryClient()
   const categories = useCategories()
   const preferences = usePreferences()
@@ -203,9 +207,9 @@ function CaptureForm({ accounts }: { accounts: readonly Account[] }) {
   const [committedAmountText, setCommittedAmountText] = useState('')
   const [committedAccountingText, setCommittedAccountingText] = useState<string | null>(null)
   const [categoryId, setCategoryId] = useState('')
-  const [commitmentId, setCommitmentId] = useState('')
+  const [commitmentId, setCommitmentId] = useState(paying?.id ?? '')
   const [occurredOn, setOccurredOn] = useState(todayInMexico)
-  const [description, setDescription] = useState('')
+  const [description, setDescription] = useState(paying?.name ?? '')
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   // Ctrl+Enter with fields left to review: which ones (their values are read on render, so
@@ -558,7 +562,8 @@ function CaptureForm({ accounts }: { accounts: readonly Account[] }) {
             aria-selected={type === tab.type}
             // Roving focus: only the selected tab is in the Tab order; arrows move between them
             tabIndex={type === tab.type ? 0 : -1}
-            autoFocus={tab.type === 'expense'}
+            // Paying a commitment starts at the amount: the type is already Gasto
+            autoFocus={tab.type === 'expense' && paying === undefined}
             onClick={() => {
               chooseType(tab.type)
             }}
@@ -587,6 +592,7 @@ function CaptureForm({ accounts }: { accounts: readonly Account[] }) {
           inputMode="decimal"
           autoComplete="off"
           placeholder="0.00"
+          autoFocus={paying !== undefined}
           value={amountText}
           onChange={(event) => {
             setAmountText(event.target.value)

@@ -92,6 +92,7 @@
 | 2026-11-23 | Cada sesión de gamedev cuenta como un día de trabajo del plan, aunque sea intensiva y más corta. Así, la v1 termina a más tardar el **domingo 20 de diciembre** (lanzamiento el sábado 19; el 20 es colchón). Cambia la decisión del 22 nov (16 ene). Quedan 19 sesiones del 24 nov al 19 dic. Se mantiene el orden de recorte. |
 | 2026-11-23 | Se agrega a la v1 un día para diseñar la captura rápida, con un modo de una mano que se use solo con el teclado numérico como panel principal (sábado 5 dic). Ese día se decide si la implementación entra en la v1 o queda para después. |
 | 2026-11-26 | `POST /movements/preview` acepta `movement_id` opcional: el movimiento que se edita. El apartado que ese movimiento ya paga cuenta como pagable (sin él respondía 409 y el panel de edición se quedaba sin contable sugerido); si lo paga otro gasto, sigue en 409. Las advertencias del preview al editar se siguen ignorando. |
+| 2026-11-26 | Pantalla de apartados: una sección "Apartados" debajo de Cuentas, solo en modo ahorro. Pendientes primero (con fecha y botón Pagar) y pagados plegados en "Pagados (n)". Crear y editar en un panel lateral; uno pagado se abre en solo lectura (se borra antes su pago). Borrar es inmediato, con aviso de deshacer de 8 s (un solo aviso a la vez, de movimiento o de apartado). Pagar abre la captura en Gasto con el apartado elegido, su nombre como descripción, el monto vacío y el foco en el monto. |
 
 ## Resumen
 
@@ -509,7 +510,7 @@ Quedan 19 sesiones del martes 24 nov al sábado 19 dic, sin trabajo del viernes 
 - [x] Probar en el navegador editar, borrar y deshacer (2026-11-23: sale el bug de abajo)
 - [ ] Probar en el celular editar, borrar y deshacer (se pospone al vie 4 dic)
 - [x] Bug: al editar un gasto que paga un apartado, el contable propuesto no aparece al terminar de escribir el nuevo monto (al confirmarlo con `Enter` o al salir del campo) (2026-11-26: el preview respondía 409 porque el apartado ya estaba pagado por ese mismo gasto; se corrige con `movement_id` en el preview)
-- [ ] Pantalla de apartados (crear, editar, borrar y pagar)
+- [x] Pantalla de apartados (crear, editar, borrar y pagar) (2026-11-26; falta probarla en el navegador)
 - [ ] Liberar sobrante desde la interfaz (y deshacer)
 - [ ] PWA instalable con íconos y pantalla de inicio
 - [ ] GitHub Actions: lint, tipos y pruebas en cada push (se adelanta del bloque B el 2026-11-22)
