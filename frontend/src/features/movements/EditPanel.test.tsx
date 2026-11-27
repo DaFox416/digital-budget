@@ -85,6 +85,46 @@ describe('Edit panel', () => {
     expect(await patch.json()).toEqual({ amount: '395', accounting_amount: '400.00' })
   })
 
+  it('a commitment payment previews with its own commitment and shows the suggestion', async () => {
+    const payment = { ...cine, accounting_amount: '-500.00', commitment_id: 'luz' }
+    const { mock } = stubApi({
+      ...homeRoutes,
+      '/api/v1/movements': [payment, ...movements.slice(1)],
+      '/api/v1/preferences': { mode: 'savings', rounding_multiple: 10 },
+      '/api/v1/commitments': [
+        {
+          id: 'luz',
+          name: 'Luz',
+          amount: '500.00',
+          expected_on: null,
+          paid_by_movement_id: 'cine',
+        },
+      ],
+      'POST /api/v1/movements/preview': {
+        ...homeRoutes['POST /api/v1/movements/preview'],
+        suggested_accounting_amount: '500.00',
+      },
+    })
+    renderApp()
+
+    const panel = await openRow(/Cine/)
+    const amount = within(panel).getByLabelText('Monto')
+    await userEvent.clear(amount)
+    await userEvent.type(amount, '487{Enter}')
+
+    await waitFor(() => {
+      expect(within(panel).getByLabelText(/Contable/)).toHaveValue('500.00')
+    })
+    const [request] = requestsTo(mock, 'POST', '/api/v1/movements/preview')
+    expect(await request.json()).toEqual({
+      account_id: 'bbva',
+      type: 'expense',
+      amount: '487',
+      commitment_id: 'luz',
+      movement_id: 'cine',
+    })
+  })
+
   it('deletes at once and undoes from the notice', async () => {
     const { mock, routes } = deletableCine()
     routes['POST /api/v1/movements/cine/restore'] = () => {

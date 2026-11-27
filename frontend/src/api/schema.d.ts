@@ -817,6 +817,8 @@ export interface components {
             commitment_id?: string | null;
             /** Months */
             months?: number | null;
+            /** Movement Id */
+            movement_id?: string | null;
         };
         /** MovementRead */
         MovementRead: {

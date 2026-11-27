@@ -1,6 +1,6 @@
 # Planeación: Digital Budget
 
-Última actualización: 2026-11-23
+Última actualización: 2026-11-26
 
 > **Para Claude (u otra sesión que retome el proyecto):** este archivo es la fuente de verdad de la planeación. Antes de proponer cambios, lee el "Registro de decisiones" y respeta lo ya resuelto. Si el usuario toma una decisión nueva, agrégala al registro con su fecha y actualiza la sección afectada. El usuario trabaja solo, quiere experiencia full stack para su CV y prefiere conversar en español.
 
@@ -91,6 +91,7 @@
 | 2026-11-23 | Pruebas en el navegador de editar, borrar y deshacer: sale un bug (al editar un gasto que paga un apartado, el contable propuesto no aparece al confirmar el nuevo monto). Las pruebas en el celular se posponen. |
 | 2026-11-23 | Cada sesión de gamedev cuenta como un día de trabajo del plan, aunque sea intensiva y más corta. Así, la v1 termina a más tardar el **domingo 20 de diciembre** (lanzamiento el sábado 19; el 20 es colchón). Cambia la decisión del 22 nov (16 ene). Quedan 19 sesiones del 24 nov al 19 dic. Se mantiene el orden de recorte. |
 | 2026-11-23 | Se agrega a la v1 un día para diseñar la captura rápida, con un modo de una mano que se use solo con el teclado numérico como panel principal (sábado 5 dic). Ese día se decide si la implementación entra en la v1 o queda para después. |
+| 2026-11-26 | `POST /movements/preview` acepta `movement_id` opcional: el movimiento que se edita. El apartado que ese movimiento ya paga cuenta como pagable (sin él respondía 409 y el panel de edición se quedaba sin contable sugerido); si lo paga otro gasto, sigue en 409. Las advertencias del preview al editar se siguen ignorando. |
 
 ## Resumen
 
@@ -507,7 +508,7 @@ Quedan 19 sesiones del martes 24 nov al sábado 19 dic, sin trabajo del viernes 
 - [x] Editar, borrar y deshacer desde la lista de movimientos (2026-11-15: commits `c49d5c4` y `93cd741`)
 - [x] Probar en el navegador editar, borrar y deshacer (2026-11-23: sale el bug de abajo)
 - [ ] Probar en el celular editar, borrar y deshacer (se pospone al vie 4 dic)
-- [ ] Bug: al editar un gasto que paga un apartado, el contable propuesto no aparece al terminar de escribir el nuevo monto (al confirmarlo con `Enter` o al salir del campo)
+- [x] Bug: al editar un gasto que paga un apartado, el contable propuesto no aparece al terminar de escribir el nuevo monto (al confirmarlo con `Enter` o al salir del campo) (2026-11-26: el preview respondía 409 porque el apartado ya estaba pagado por ese mismo gasto; se corrige con `movement_id` en el preview)
 - [ ] Pantalla de apartados (crear, editar, borrar y pagar)
 - [ ] Liberar sobrante desde la interfaz (y deshacer)
 - [ ] PWA instalable con íconos y pantalla de inicio

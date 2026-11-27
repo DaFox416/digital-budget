@@ -129,14 +129,20 @@ def create_movement(session: Session, user_id: uuid.UUID, data: MovementCreate) 
 
 
 def _commitment_to_pay(
-    session: Session, user_id: uuid.UUID, movement_type: MovementType, commitment_id: uuid.UUID
+    session: Session,
+    user_id: uuid.UUID,
+    movement_type: MovementType,
+    commitment_id: uuid.UUID,
+    paid_by: uuid.UUID | None = None,
 ) -> Commitment:
+    """The commitment an expense can pay: pending, or already paid by `paid_by` (being edited)."""
     if movement_type is not MovementType.EXPENSE:
         raise InvalidMovementError("Only expenses can pay a commitment")
     commitment = savings_repo.get_commitment(session, user_id, commitment_id)
     if commitment is None:
         raise NotFoundError(f"Commitment {commitment_id} not found")
-    if savings_repo.payment_id(session, user_id, commitment_id) is not None:
+    payment = savings_repo.payment_id(session, user_id, commitment_id)
+    if payment is not None and payment != paid_by:
         raise ConflictError("The commitment is already paid")
     return commitment
 
@@ -380,7 +386,9 @@ def preview_movement(
 
     commitment = None
     if data.commitment_id is not None:
-        commitment = _commitment_to_pay(session, user_id, data.type, data.commitment_id)
+        commitment = _commitment_to_pay(
+            session, user_id, data.type, data.commitment_id, paid_by=data.movement_id
+        )
 
     if data.accounting_amount is not None:
         accounting = data.accounting_amount

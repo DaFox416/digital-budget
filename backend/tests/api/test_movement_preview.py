@@ -98,3 +98,34 @@ def test_msi_installments_round_up_in_savings_mode(client: TestClient) -> None:
         result["leftover"],
         result["installments_pending"],
     ) == ("1000.00", "4660.00", "6.67", "666.67")
+
+
+def test_editing_a_commitment_payment_previews_with_its_own_commitment(
+    client: TestClient,
+) -> None:
+    bbva = create_account(client, "BBVA", initial_balance="5000")
+    luz = post(client, "commitments", name="Luz", amount="500")
+    savings_mode(client)
+    payment = post(
+        client,
+        "movements",
+        account_id=bbva["id"],
+        type="expense",
+        amount="450",
+        commitment_id=luz["id"],
+    )
+
+    # The payment being edited keeps consuming the whole commitment
+    editing = preview(client, bbva, "487", commitment_id=luz["id"], movement_id=payment["id"])
+    assert editing["suggested_accounting_amount"] == "500.00"
+    # Another movement still can't pay it
+    response = client.post(
+        "/api/v1/movements/preview",
+        json={
+            "account_id": bbva["id"],
+            "type": "expense",
+            "amount": "487",
+            "commitment_id": luz["id"],
+        },
+    )
+    assert response.status_code == 409

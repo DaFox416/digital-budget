@@ -98,6 +98,9 @@ class MovementPreviewRequest(BaseModel):
     commitment_id: uuid.UUID | None = None
     # A purchase in installments (MSI): `amount` is the total
     months: int | None = Field(default=None, ge=MIN_MONTHS, le=MAX_MONTHS)
+    # When editing: the movement being edited, so the commitment it already pays counts as
+    # payable instead of answering 409
+    movement_id: uuid.UUID | None = None
 
 
 class PurchaseWarningRead(BaseModel):

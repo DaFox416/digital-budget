@@ -160,6 +160,8 @@ function EditForm({ row, onSaved }: { row: MovementRow; onSaved: () => void }) {
       type: movement.type === 'income' ? 'income' : 'expense',
       amount,
       commitment_id: showCommitment && commitmentId ? commitmentId : null,
+      // The commitment this expense already pays counts as payable, not as paid by another
+      movement_id: movement.id,
     }
   }
   const previewBody = previewFor(amountText)
