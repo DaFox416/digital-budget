@@ -37,7 +37,7 @@ Se completarán conforme se cree la estructura (levantar con Docker, migraciones
 **Docker (forma principal de levantar la app)**, desde la raíz:
 
 - Levantar todo: `docker compose up` (o `-d` para segundo plano; `--build` si cambian dependencias)
-- Frontend `http://localhost:5173` · API docs `http://localhost:8000/docs` · Postgres `localhost:5432` (usuario, contraseña y BD: `budget`)
+- Frontend `http://localhost:5173` (PWA compilada en `:4173`, ver abajo) · API docs `http://localhost:8000/docs` · Postgres `localhost:5432` (usuario, contraseña y BD: `budget`)
 - Logs: `docker compose logs -f backend` · Detener: `docker compose down` (`-v` borra también los datos de Postgres)
 - Comandos dentro de un contenedor: `docker compose exec backend pytest`, `docker compose exec db psql -U budget`
 - La recarga automática usa polling (Windows no propaga eventos de archivos a los contenedores).
@@ -92,6 +92,18 @@ Se completarán conforme se cree la estructura (levantar con Docker, migraciones
 - Tipos de la API: `npm run api:types` (con el backend levantado; otra URL con `OPENAPI_URL`). Regenera `src/api/schema.d.ts`, que se sube al repo y no se edita a mano. Correrlo cada vez que cambie un esquema o una ruta del backend.
 - `openapi-typescript` pide TypeScript 5 como peer; un `overrides` en `package.json` le da nuestro TS 6. Quitarlo cuando publique una versión compatible.
 - TypeScript 6.0, no 7: typescript-eslint aún no soporta TS 7.
+
+**PWA y HTTPS local** (el service worker solo corre en HTTPS o en `localhost`; el celular entra por la IP de la red local):
+
+- Íconos: se generan desde `frontend/public/favicon.svg` con `npm run pwa:icons` (configuración en `pwa-assets.config.ts`). Volver a correrlo si cambia el SVG.
+- En desarrollo (`npm run dev`, puerto 5173) no hay service worker: chocaría con la recarga en caliente. Para probar la PWA: `npm run pwa:preview` (compila y sirve en el puerto 4173, con el mismo reenvío de `/api`). En Docker: `docker compose exec frontend npm run pwa:preview`; el contenedor compila en `/tmp/dist` (`BUILD_OUT_DIR`) para no dejar archivos de root en `frontend/dist`.
+- Certificados con `mkcert` (una vez por equipo; `frontend/certs/` está en `.gitignore`):
+  - Instalar: Ubuntu `sudo apt install mkcert libnss3-tools`; Windows `choco install mkcert` o `scoop install mkcert`. Después `mkcert -install` (crea la autoridad local y la registra en el sistema y los navegadores).
+  - Generar, desde `frontend/`: `mkdir -p certs && mkcert -cert-file certs/cert.pem -key-file certs/key.pem localhost 127.0.0.1 ::1 <IP de la red local>` (en Ubuntu, `hostname -I`; en Windows, `ipconfig`). Si cambia la IP, generarlos de nuevo.
+  - Con esos archivos, Vite usa HTTPS en 5173 y 4173 (`https://<IP>:4173` en el celular); sin ellos, HTTP como antes. Reiniciar el frontend para que los tome: `docker compose restart frontend`.
+  - En el celular, instalar una vez la autoridad de cada equipo: el archivo `rootCA.pem` de la carpeta que da `mkcert -CAROOT`. Android: Ajustes > Seguridad > Cifrado y credenciales > Instalar un certificado > Certificado de CA. iPhone: abrirlo para instalar el perfil, después Ajustes > General > Información > Ajustes de confianza de certificados > activar la confianza total. Nunca compartir `rootCA-key.pem`.
+- Instalar en el celular: abrir `https://<IP>:4173` en Chrome (Android: menú > Instalar app) o Safari (iPhone: Compartir > Agregar a inicio).
+- Cuando hay una versión nueva, la app muestra "Hay una versión nueva · Actualizar"; no se recarga sola.
 
 **pre-commit** (desde la raíz; se instala con las dependencias de desarrollo del backend):
 

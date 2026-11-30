@@ -67,6 +67,12 @@ export default defineConfig({
       process.env.VITE_USE_POLLING === 'true' ? { usePolling: true, interval: 300 } : undefined,
     proxy,
   },
+  build: {
+    // Docker builds outside the mounted folder (see docker-compose.yml)
+    outDir: process.env.BUILD_OUT_DIR ?? 'dist',
+    // Vite only empties an outDir outside the project when told to
+    emptyOutDir: true,
+  },
   // `npm run pwa:preview`: the built app, where the service worker runs
   preview: { https, proxy },
   test: {

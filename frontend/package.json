@@ -14,7 +14,8 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc -b",
     "api:types": "node scripts/api-types.mjs",
-    "pwa:icons": "pwa-assets-generator"
+    "pwa:icons": "pwa-assets-generator",
+    "pwa:preview": "npm run build && vite preview --host 0.0.0.0 --port 4173"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.107.1",

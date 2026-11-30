@@ -22,6 +22,9 @@ test-results/
 .env.*
 !.env.example
 
+# Certificados locales de mkcert (HTTPS en la red local). Cada equipo genera los suyos
+frontend/certs/
+
 # Datos reales: respaldos de la BD y notas de pruebas manuales. Nunca al repo.
 backups/
 *.local.md

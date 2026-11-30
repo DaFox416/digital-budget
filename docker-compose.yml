@@ -1,5 +1,6 @@
 # Local development environment: `docker compose up`
-#   Frontend  http://localhost:5173
+#   Frontend  http://localhost:5173 (https:// with mkcert certificates, see CLAUDE.md)
+#   PWA       https://localhost:4173 after `docker compose exec frontend npm run pwa:preview`
 #   API docs  http://localhost:8000/docs
 #   Postgres  localhost:5432
 
@@ -48,8 +49,12 @@ services:
     environment:
       API_PROXY_TARGET: http://backend:8000
       VITE_USE_POLLING: "true"
+      # Builds stay in the container: in ./frontend/dist they'd be owned by root on Linux
+      BUILD_OUT_DIR: /tmp/dist
     ports:
       - "5173:5173"
+      # The built app, where the service worker runs (npm run pwa:preview)
+      - "4173:4173"
     volumes:
       - ./frontend:/app
       # Keep the container's own Linux node_modules instead of the Windows one from the host.
