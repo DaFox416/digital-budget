@@ -94,6 +94,9 @@
 | 2026-11-26 | `POST /movements/preview` acepta `movement_id` opcional: el movimiento que se edita. El apartado que ese movimiento ya paga cuenta como pagable (sin él respondía 409 y el panel de edición se quedaba sin contable sugerido); si lo paga otro gasto, sigue en 409. Las advertencias del preview al editar se siguen ignorando. |
 | 2026-11-26 | Pantalla de apartados: una sección "Apartados" debajo de Cuentas, solo en modo ahorro. Pendientes primero (con fecha y botón Pagar) y pagados plegados en "Pagados (n)". Crear y editar en un panel lateral; uno pagado se abre en solo lectura (se borra antes su pago). Borrar es inmediato, con aviso de deshacer de 8 s (un solo aviso a la vez, de movimiento o de apartado). Pagar abre la captura en Gasto con el apartado elegido, su nombre como descripción, el monto vacío y el foco en el monto. |
 | 2026-11-30 | Liberar sobrante desde la interfaz: botón "Liberar" en la línea de detalle del resumen (solo en modo ahorro y si lo liberable es mayor a $0). Abre un panel lateral con el monto ya escrito con el máximo liberable (`Enter` libera todo) y el máximo y el múltiplo como ayuda. El frontend no valida máximo ni múltiplo: los rechaza el backend y el panel muestra su mensaje. Al liberar, aviso de deshacer de 8 s ("Sobrante liberado"), que comparte la regla de un solo aviso a la vez con los de movimientos y apartados. Sin guardado optimista. |
+| 2026-11-30 | PWA con `vite-plugin-pwa`: el service worker solo guarda los archivos de la app, nunca respuestas de `/api` (un saldo viejo sería peor que el error "Sin conexión"); capturar sin conexión queda fuera de la v1. Una versión nueva muestra "Hay una versión nueva · Actualizar" y no se recarga sola, para no perder una captura a medio escribir. En desarrollo no hay service worker; se prueba con `npm run pwa:preview` (puerto 4173). |
+| 2026-11-30 | HTTPS local con `mkcert` (gratis y local): un certificado autofirmado no basta, porque Chrome no registra service workers con advertencias de certificado. Cada equipo tiene su propia autoridad y el celular instala las dos. Vite usa HTTPS solo si existen `frontend/certs/cert.pem` y `key.pem`; sin ellos todo sigue en HTTP (pruebas y CI no cambian). |
+| 2026-11-30 | El ícono "$" sobre azul es provisional. El diseño de toda la app (ícono incluido) se hará después con Claude Design; falta decidir en qué momento del plan. |
 
 ## Resumen
 
@@ -513,7 +516,7 @@ Quedan 19 sesiones del martes 24 nov al sábado 19 dic, sin trabajo del viernes 
 - [x] Bug: al editar un gasto que paga un apartado, el contable propuesto no aparece al terminar de escribir el nuevo monto (al confirmarlo con `Enter` o al salir del campo) (2026-11-26: el preview respondía 409 porque el apartado ya estaba pagado por ese mismo gasto; se corrige con `movement_id` en el preview)
 - [x] Pantalla de apartados (crear, editar, borrar y pagar) (2026-11-26; falta probarla en el navegador)
 - [x] Liberar sobrante desde la interfaz (y deshacer) (2026-11-30; falta probarlo en el navegador)
-- [ ] PWA instalable con íconos y pantalla de inicio
+- [x] PWA instalable con íconos y pantalla de inicio (2026-11-30, con HTTPS local por `mkcert`; falta instalar `mkcert` en cada equipo y probarla en el celular el vie 4 dic)
 - [ ] GitHub Actions: lint, tipos y pruebas en cada push (se adelanta del bloque B el 2026-11-22)
 - [ ] Diseñar la captura rápida (sáb 5 dic): un modo de una mano que se use ágilmente solo con el teclado numérico como panel principal. Sale un plan para aprobar y se decide si la implementación entra en la v1
 - [ ] Desde el lun 7 dic, usar la app con tus datos reales en lugar del Excel y anotar fricciones
