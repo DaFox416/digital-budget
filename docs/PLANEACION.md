@@ -543,6 +543,14 @@ Para retomar:
 2. Probar en el navegador la pantalla de apartados (crear, editar, borrar y deshacer, pagado en solo lectura, Pagar desde la captura) y a 375 px; también el contable al editar un pago de apartado.
 3. Liberar sobrante desde la interfaz (y deshacer).
 
+**Estado al cerrar la sesión del 2026-11-30 (laptop con Ubuntu, durante el viaje):** se restauró en la laptop el respaldo de la PC (`backups/budget-2026-11-23.dump`; la carpeta llegó como `backup/` y se renombró, porque solo `backups/` está en `.gitignore`). Se adelantaron dos tareas del bloque A: liberar sobrante desde la interfaz (commit `d7c74fd`) y la PWA con HTTPS local por `mkcert` (commits `59bea85` y `303bfdc`). 71 pruebas de frontend en verde. La laptop ya tiene `mkcert` y su certificado (`localhost` y 192.168.1.119), así que ahí el puerto 5173 responde solo por HTTPS. No se capturó nada en la BD de la laptop: sigue igual que el respaldo del 23 nov. Sin pruebas manuales en esta sesión, a petición del usuario.
+
+Para retomar:
+
+1. En la PC: `git pull` y recrear el contenedor del frontend (`docker compose up -d --build -V frontend`), porque cambiaron dependencias. Instalar `mkcert` y generar su certificado (pasos en CLAUDE.md) cuando se vaya a probar la PWA en el celular.
+2. Pruebas manuales pendientes (vie 4 dic o antes): pantalla de apartados, contable al editar un pago de apartado, liberar sobrante y deshacer, instalar la PWA en Chrome y en el celular (con el `rootCA.pem` de cada equipo), y editar, borrar y deshacer en el celular.
+3. Siguiente tarea: GitHub Actions (lint, tipos y pruebas en cada push). Proponer el plan antes de empezar.
+
 **Bloque B · Usuarios · 7 – 9 dic**
 
 - [ ] Registro y login con contraseñas en Argon2 y JWT en cookie httpOnly (la migración conserva los datos del usuario local)
