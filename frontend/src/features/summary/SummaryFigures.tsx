@@ -35,7 +35,12 @@ function mainFigures(summary: Summary, savingsMode: boolean): Figure[] {
   return [realBalance, available, ...rest]
 }
 
-export function SummaryFigures() {
+interface SummaryFiguresProps {
+  // Opens the panel to release leftover (savings mode)
+  onReleaseLeftover: () => void
+}
+
+export function SummaryFigures({ onReleaseLeftover }: SummaryFiguresProps) {
   const summary = useSummary()
   const preferences = usePreferences()
 
@@ -71,13 +76,23 @@ export function SummaryFigures() {
           </div>
         ))}
       </dl>
-      {savingsMode && <SavingsDetail summary={summary.data} />}
+      {savingsMode && (
+        <SavingsDetail summary={summary.data} onReleaseLeftover={onReleaseLeftover} />
+      )}
     </div>
   )
 }
 
 /** The secondary figures of savings mode, in one discreet line. */
-function SavingsDetail({ summary }: { summary: Summary }) {
+function SavingsDetail({
+  summary,
+  onReleaseLeftover,
+}: {
+  summary: Summary
+  onReleaseLeftover: () => void
+}) {
+  // A non-zero digit: compared as text, no float
+  const canRelease = /[1-9]/.test(summary.leftover_releasable)
   return (
     <dl
       aria-label="Detalle del disponible"
@@ -103,6 +118,17 @@ function SavingsDetail({ summary }: { summary: Summary }) {
         <dd className="text-slate-400">
           (puedes liberar <Money amount={summary.leftover_releasable} />)
         </dd>
+        {canRelease && (
+          <dd>
+            <button
+              type="button"
+              onClick={onReleaseLeftover}
+              className="rounded px-1 font-medium text-sky-700 hover:bg-sky-50 hover:underline"
+            >
+              Liberar
+            </button>
+          </dd>
+        )}
       </div>
     </dl>
   )

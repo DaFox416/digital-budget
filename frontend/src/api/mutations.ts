@@ -322,3 +322,36 @@ export function useRestoreCommitment() {
     onSettled: () => refreshAfterCommitment(client),
   })
 }
+
+/** Releasing leftover changes "available": the figures and the purchase warnings follow it. */
+function refreshAfterRelease(client: QueryClient): Promise<unknown> {
+  return Promise.all(
+    [queryKeys.summary, ['movement-preview']].map((queryKey) =>
+      client.invalidateQueries({ queryKey }),
+    ),
+  )
+}
+
+/** Not optimistic: the API checks the amount against the leftover and the rounding. */
+export function useReleaseLeftover() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (amount: string) =>
+      unwrap(api.POST('/api/v1/leftover-releases', { body: { amount } })),
+    onSettled: () => refreshAfterRelease(client),
+  })
+}
+
+/** Always allowed: undoing only makes the leftover grow. */
+export function useUndoLeftoverRelease() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) =>
+      unwrap(
+        api.DELETE('/api/v1/leftover-releases/{release_id}', {
+          params: { path: { release_id: id } },
+        }),
+      ),
+    onSettled: () => refreshAfterRelease(client),
+  })
+}

@@ -13,6 +13,8 @@ import { CommitmentUndoToast } from './features/commitments/CommitmentUndoToast'
 import { EditPanel } from './features/movements/EditPanel'
 import { MovementList } from './features/movements/MovementList'
 import { UndoToast } from './features/movements/UndoToast'
+import { LeftoverPanel } from './features/summary/LeftoverPanel'
+import { LeftoverUndoToast } from './features/summary/LeftoverUndoToast'
 import { SummaryFigures } from './features/summary/SummaryFigures'
 import type { MovementRow } from './lib/movements'
 import { Section } from './ui/Section'
@@ -76,7 +78,14 @@ function App() {
   const closeCommitmentUndo = useCallback(() => {
     setDeletedCommitment(null)
   }, [])
-  const noPanel = !capturing && openCard === null && editing === null && openCommitment === null
+  // The panel to release leftover, and the last release while its undo notice shows
+  const [releasing, setReleasing] = useState(false)
+  const [released, setReleased] = useState<{ id: string; key: number } | null>(null)
+  const closeReleaseUndo = useCallback(() => {
+    setReleased(null)
+  }, [])
+  const noPanel =
+    !capturing && openCard === null && editing === null && openCommitment === null && !releasing
   // N doesn't open the capture on top of another panel
   useNewShortcut(openCapture, noPanel)
 
@@ -84,6 +93,7 @@ function App() {
     // No confirmation before: the notice offers to undo it
     setEditing(null)
     setDeletedCommitment(null)
+    setReleased(null)
     setDeleted((last) => ({ movement, key: (last?.key ?? 0) + 1 }))
     deleteMovement.reset()
     deleteMovement.mutate(movement)
@@ -92,9 +102,17 @@ function App() {
   function handleDeleteCommitment(commitment: Commitment) {
     setOpenCommitment(null)
     setDeleted(null)
+    setReleased(null)
     setDeletedCommitment((last) => ({ id: commitment.id, key: (last?.key ?? 0) + 1 }))
     deleteCommitment.reset()
     deleteCommitment.mutate(commitment.id)
+  }
+
+  function handleReleased(id: string) {
+    setReleasing(false)
+    setDeleted(null)
+    setDeletedCommitment(null)
+    setReleased((last) => ({ id, key: (last?.key ?? 0) + 1 }))
   }
 
   function payCommitment(commitment: Commitment) {
@@ -126,7 +144,11 @@ function App() {
       {/* Bottom padding on phones, so the + button doesn't cover the last movement */}
       <main className="mx-auto max-w-5xl space-y-6 px-4 pt-6 pb-24 sm:pb-6">
         <Section title="Resumen">
-          <SummaryFigures />
+          <SummaryFigures
+            onReleaseLeftover={() => {
+              setReleasing(true)
+            }}
+          />
         </Section>
         <div className="grid gap-6 lg:grid-cols-[1fr_1.5fr]">
           <div className="space-y-6">
@@ -213,6 +235,19 @@ function App() {
           deleteError={deleteCommitment.error}
           onClose={closeCommitmentUndo}
         />
+      )}
+
+      {releasing && (
+        <LeftoverPanel
+          onClose={() => {
+            setReleasing(false)
+          }}
+          onReleased={handleReleased}
+        />
+      )}
+
+      {released !== null && (
+        <LeftoverUndoToast key={released.key} id={released.id} onClose={closeReleaseUndo} />
       )}
 
       {capturing && (

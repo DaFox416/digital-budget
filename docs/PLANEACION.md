@@ -1,6 +1,6 @@
 # Planeación: Digital Budget
 
-Última actualización: 2026-11-26
+Última actualización: 2026-11-30
 
 > **Para Claude (u otra sesión que retome el proyecto):** este archivo es la fuente de verdad de la planeación. Antes de proponer cambios, lee el "Registro de decisiones" y respeta lo ya resuelto. Si el usuario toma una decisión nueva, agrégala al registro con su fecha y actualiza la sección afectada. El usuario trabaja solo, quiere experiencia full stack para su CV y prefiere conversar en español.
 
@@ -93,6 +93,7 @@
 | 2026-11-23 | Se agrega a la v1 un día para diseñar la captura rápida, con un modo de una mano que se use solo con el teclado numérico como panel principal (sábado 5 dic). Ese día se decide si la implementación entra en la v1 o queda para después. |
 | 2026-11-26 | `POST /movements/preview` acepta `movement_id` opcional: el movimiento que se edita. El apartado que ese movimiento ya paga cuenta como pagable (sin él respondía 409 y el panel de edición se quedaba sin contable sugerido); si lo paga otro gasto, sigue en 409. Las advertencias del preview al editar se siguen ignorando. |
 | 2026-11-26 | Pantalla de apartados: una sección "Apartados" debajo de Cuentas, solo en modo ahorro. Pendientes primero (con fecha y botón Pagar) y pagados plegados en "Pagados (n)". Crear y editar en un panel lateral; uno pagado se abre en solo lectura (se borra antes su pago). Borrar es inmediato, con aviso de deshacer de 8 s (un solo aviso a la vez, de movimiento o de apartado). Pagar abre la captura en Gasto con el apartado elegido, su nombre como descripción, el monto vacío y el foco en el monto. |
+| 2026-11-30 | Liberar sobrante desde la interfaz: botón "Liberar" en la línea de detalle del resumen (solo en modo ahorro y si lo liberable es mayor a $0). Abre un panel lateral con el monto ya escrito con el máximo liberable (`Enter` libera todo) y el máximo y el múltiplo como ayuda. El frontend no valida máximo ni múltiplo: los rechaza el backend y el panel muestra su mensaje. Al liberar, aviso de deshacer de 8 s ("Sobrante liberado"), que comparte la regla de un solo aviso a la vez con los de movimientos y apartados. Sin guardado optimista. |
 
 ## Resumen
 
@@ -511,7 +512,7 @@ Quedan 19 sesiones del martes 24 nov al sábado 19 dic, sin trabajo del viernes 
 - [ ] Probar en el celular editar, borrar y deshacer (se pospone al vie 4 dic)
 - [x] Bug: al editar un gasto que paga un apartado, el contable propuesto no aparece al terminar de escribir el nuevo monto (al confirmarlo con `Enter` o al salir del campo) (2026-11-26: el preview respondía 409 porque el apartado ya estaba pagado por ese mismo gasto; se corrige con `movement_id` en el preview)
 - [x] Pantalla de apartados (crear, editar, borrar y pagar) (2026-11-26; falta probarla en el navegador)
-- [ ] Liberar sobrante desde la interfaz (y deshacer)
+- [x] Liberar sobrante desde la interfaz (y deshacer) (2026-11-30; falta probarlo en el navegador)
 - [ ] PWA instalable con íconos y pantalla de inicio
 - [ ] GitHub Actions: lint, tipos y pruebas en cada push (se adelanta del bloque B el 2026-11-22)
 - [ ] Diseñar la captura rápida (sáb 5 dic): un modo de una mano que se use ágilmente solo con el teclado numérico como panel principal. Sale un plan para aprobar y se decide si la implementación entra en la v1
