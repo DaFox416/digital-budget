@@ -1,6 +1,6 @@
 # Planeación: Digital Budget
 
-Última actualización: 2026-11-30
+Última actualización: 2026-12-02
 
 > **Para Claude (u otra sesión que retome el proyecto):** este archivo es la fuente de verdad de la planeación. Antes de proponer cambios, lee el "Registro de decisiones" y respeta lo ya resuelto. Si el usuario toma una decisión nueva, agrégala al registro con su fecha y actualiza la sección afectada. El usuario trabaja solo, quiere experiencia full stack para su CV y prefiere conversar en español.
 
@@ -550,6 +550,14 @@ Para retomar:
 1. En la PC: `git pull` y recrear el contenedor del frontend (`docker compose up -d --build -V frontend`), porque cambiaron dependencias. Instalar `mkcert` y generar su certificado (pasos en CLAUDE.md) cuando se vaya a probar la PWA en el celular.
 2. Pruebas manuales pendientes (vie 4 dic o antes): pantalla de apartados, contable al editar un pago de apartado, liberar sobrante y deshacer, instalar la PWA en Chrome y en el celular (con el `rootCA.pem` de cada equipo), y editar, borrar y deshacer en el celular.
 3. Siguiente tarea: GitHub Actions (lint, tipos y pruebas en cada push). Proponer el plan antes de empezar.
+
+**Estado al cerrar la sesión del 2026-12-02 (laptop con Ubuntu):** la laptop ya puede hacer push a GitHub por SSH (llave `ed25519` propia; el remoto `origin` pasó de HTTPS a `git@github.com:DaFox416/digital-budget.git`). Se subieron los commits pendientes desde el 26 nov y `main` quedó al día con GitHub. Sin cambios de código ni capturas en la BD de la laptop, así que no hace falta respaldarla. La PC sigue con su remoto por HTTPS: para hacer push desde ahí, crear su propia llave SSH y cambiar el remoto igual.
+
+Para retomar en la PC:
+
+1. `git pull` y `docker compose up -d --build -V frontend` (cambiaron dependencias), después `docker compose up -d`. No restaurar nada: la BD de la PC ya está en el estado del 23 nov.
+2. Respaldar la BD y hacer las pruebas manuales pendientes de la sesión del 30 nov (apartados, contable al editar un pago de apartado, liberar sobrante y deshacer, PWA en Chrome y en el celular con `mkcert`, y editar, borrar y deshacer en el celular).
+3. Siguiente tarea: GitHub Actions. Proponer el plan antes de empezar.
 
 **Bloque B · Usuarios · 7 – 9 dic**
 
